@@ -108,3 +108,4 @@ The architecture notes describe the documentation operating model and the split 
 Start with [src/content/docs/contributing/index.mdx](src/content/docs/contributing/index.mdx).
 
 For the end-to-end page authoring workflow, naming rules, and ownership guidance, see [src/content/docs/contributing/public-docs-workflow.mdx](src/content/docs/contributing/public-docs-workflow.mdx).
+# Prova temporanea R2: positivo senza modifiche al codice
