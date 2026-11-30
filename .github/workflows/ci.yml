@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   node:
-    uses: xrmghost/.github/.github/workflows/ci-node.yml@bb/R1
+    uses: xrmghost/.github/.github/workflows/ci-node.yml@ed637d4c953680ea2917509cd47ab8f42486c54d
     with:
       node-version: '22'
       tests: real
