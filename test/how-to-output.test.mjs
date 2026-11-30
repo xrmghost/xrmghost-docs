@@ -71,6 +71,7 @@ before(() => removeFixtures());
 after(() => removeFixtures());
 
 test('landing, feed, sitemap e alternate sul build con fixture datate', () => {
+  assert.equal(true, false, 'R2 negative: deliberately broken existing test');
   try {
     writeFixture(NEWEST, '2026-12-31');
     writeFixture(OLDEST, '2026-01-01');
