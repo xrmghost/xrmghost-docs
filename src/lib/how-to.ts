@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+const r2DeliberatelyUnused = 'new warning must fail CI';
 
 export interface HowToEntry {
   title: string;
