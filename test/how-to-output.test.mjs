@@ -72,7 +72,7 @@ after(() => removeFixtures());
 
 test('landing, feed, sitemap e alternate sul build con fixture datate', () => {
   try {
-    writeFixture(NEWEST, '2026-10-28');
+    writeFixture(NEWEST, '2026-12-31');
     writeFixture(OLDEST, '2026-01-01');
     writeFixture(NESTED, '2026-10-20');
     const r = build();
@@ -80,7 +80,7 @@ test('landing, feed, sitemap e alternate sul build con fixture datate', () => {
 
     const entries = [
       ...existingEntries(),
-      { id: NEWEST, date: '2026-10-28' },
+      { id: NEWEST, date: '2026-12-31' },
       { id: OLDEST, date: '2026-01-01' },
       { id: NESTED, date: '2026-10-20' },
     ];
@@ -125,7 +125,7 @@ test('landing, feed, sitemap e alternate sul build con fixture datate', () => {
       assert.match(item, /<pubDate>[^<]+<\/pubDate>/);
       assert.match(item, new RegExp(`<link>${SITE}/how-to/[^<]+/</link>`));
     }
-    assert.equal(new Date(items[0].match(/<pubDate>([^<]+)</)[1]).toISOString().slice(0, 10), '2026-10-28');
+    assert.equal(new Date(items[0].match(/<pubDate>([^<]+)</)[1]).toISOString().slice(0, 10), '2026-12-31');
     assert.equal(
       new Date(items.at(-1).match(/<pubDate>([^<]+)</)[1]).toISOString().slice(0, 10),
       '2026-01-01',
@@ -182,4 +182,18 @@ test('una voce how-to senza data fa fallire la build nominando il file', () => {
 test('nessuna fixture resta nel contenuto', () => {
   removeFixtures();
   for (const id of [NEWEST, OLDEST, NODATE]) assert.ok(!existsSync(fixtureFile(id)), id);
+});
+
+test('il comando Smart App Control firma l host al path desktop canonico in MDX e llms-full', () => {
+  const canonical = '.\\bin\\net472\\win-x86\\XrmGhost.Framework.Host.exe';
+  const obsolete = '.\\bin\\XrmGhost.Framework.Host.exe';
+  const sources = [
+    join(howToDir, 'windows-smart-app-control.mdx'),
+    join(root, 'public/llms-full.txt'),
+  ];
+  for (const file of sources) {
+    const text = readFileSync(file, 'utf8');
+    assert.ok(text.includes(`Get-AuthenticodeSignature .\\xg.exe, ${canonical} | Format-List`), `${file}: path canonico`);
+    assert.ok(!text.includes(obsolete), `${file}: path obsoleto`);
+  }
 });
