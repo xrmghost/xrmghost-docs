@@ -1,6 +1,6 @@
 # XrmGhost Documentation — Full Text
 
-> XrmGhost runs your Power Platform plugins locally — your AI agent writes them, and they work before they ship. Built for Microsoft Dataverse and Dynamics 365 plugin teams, it closes the deploy-test loop in seconds instead of minutes. This file concatenates the product documentation (Overview, How It Works, Editions, Getting Started, CLI, Attributes, Skills) as a single markdown document for LLM and coding-agent ingestion. Canonical HTML lives at https://docs.xrmghost.tech/. The structured index is at https://docs.xrmghost.tech/llms.txt.
+> XrmGhost runs your real, compiled Dataverse plugins locally so you — or your coding agent — can iterate in seconds instead of deploying to read trace logs. Built for Microsoft Dataverse and Dynamics 365 plugin teams, it closes the deploy-test loop in seconds instead of minutes. This file concatenates the product documentation (Overview, How It Works, Editions, Getting Started, CLI, Attributes, Skills) as a single markdown document for LLM and coding-agent ingestion. Canonical HTML lives at https://docs.xrmghost.tech/. The structured index is at https://docs.xrmghost.tech/llms.txt.
 
 
 
@@ -33,7 +33,7 @@
   />
 </p>
 
-**XrmGhost runs your Power Platform plugins locally — your AI agent writes them, and they work before they ship.**
+**XrmGhost runs your real, compiled Dataverse plugins locally so you — or your coding agent — can iterate in seconds instead of deploying to read trace logs.**
 
 The Dynamics development loop is broken. You write code, you deploy, you wait, you test against the cloud, you find the bug, you do it again. XrmGhost runs your plugins and your tests on your machine, so the loop closes in seconds instead of minutes.
 
@@ -81,7 +81,7 @@ Need to report a problem, request a capability, or discuss an idea? → **[Commu
 
 # Overview
 
-XrmGhost runs your Power Platform plugins locally — your AI agent writes them, and they work before they ship. It is built for Microsoft Dataverse and Dynamics 365 plugin teams: it helps you reproduce scenarios quickly and shorten the feedback loop between a code change and a verified result.
+XrmGhost runs your real, compiled Dataverse plugins locally so you — or your coding agent — can iterate in seconds instead of deploying to read trace logs. It is built for Microsoft Dataverse and Dynamics 365 plugin teams: it helps you reproduce scenarios quickly and shorten the feedback loop between a code change and a verified result.
 
 ## What XrmGhost is
 
@@ -281,7 +281,7 @@ Scoop installs the signed, self-contained `xg.exe` and its host. Open a new shel
 irm https://github.com/xrmghost/xrmghost/releases/latest/download/install.ps1 | iex
 ```
 
-The script installs for the current user in `%LOCALAPPDATA%\Programs\XrmGhost\cli` and changes only the user `PATH`. Open a new shell, then run `xg --version`. To select a specific version, set `$env:XG_VERSION` before running the command.
+The script installs for the current user in `%LOCALAPPDATA%\Programs\XrmGhost\cli` and changes only the user `PATH`. Open a new shell, then run `xg --version`. To select a specific version, run `& ([scriptblock]::Create((irm https://github.com/xrmghost/xrmghost/releases/latest/download/install.ps1))) -Version <version>`.
 
 **Update:** Run the same command again.
 
@@ -295,7 +295,7 @@ The script installs for the current user in `%LOCALAPPDATA%\Programs\XrmGhost\cl
 https://github.com/xrmghost/xrmghost/releases/latest
 ```
 
-Download `xrmghost-cli-<version>-full.zip`, signed by Agostini Lab Srl. Extract the entire archive without moving `bin\`, then add the folder containing `xg.exe`—not `bin\`—to your user `PATH`. Open a new shell and run `xg --version`.
+Download the signed `xrmghost-cli-<version>-full.zip`. Extract the entire archive without moving `bin\`, then add the folder containing `xg.exe`—not `bin\`—to your user `PATH`. Open a new shell and run `xg --version`.
 
 **Update:** Download a newer `xrmghost-cli-<version>-full.zip` and extract it over the same folder so `xg.exe` and `bin\` move together.
 
@@ -506,7 +506,7 @@ Scoop installs the signed, self-contained `xg.exe` and its host. Open a new shel
 irm https://github.com/xrmghost/xrmghost/releases/latest/download/install.ps1 | iex
 ```
 
-The script installs for the current user in `%LOCALAPPDATA%\Programs\XrmGhost\cli` and changes only the user `PATH`. Open a new shell, then run `xg --version`. To select a specific version, set `$env:XG_VERSION` before running the command.
+The script installs for the current user in `%LOCALAPPDATA%\Programs\XrmGhost\cli` and changes only the user `PATH`. Open a new shell, then run `xg --version`. To select a specific version, run `& ([scriptblock]::Create((irm https://github.com/xrmghost/xrmghost/releases/latest/download/install.ps1))) -Version <version>`.
 
 **Update:** Run the same command again.
 
@@ -520,7 +520,7 @@ The script installs for the current user in `%LOCALAPPDATA%\Programs\XrmGhost\cl
 https://github.com/xrmghost/xrmghost/releases/latest
 ```
 
-Download `xrmghost-cli-<version>-full.zip`, signed by Agostini Lab Srl. Extract the entire archive without moving `bin\`, then add the folder containing `xg.exe`—not `bin\`—to your user `PATH`. Open a new shell and run `xg --version`.
+Download the signed `xrmghost-cli-<version>-full.zip`. Extract the entire archive without moving `bin\`, then add the folder containing `xg.exe`—not `bin\`—to your user `PATH`. Open a new shell and run `xg --version`.
 
 **Update:** Download a newer `xrmghost-cli-<version>-full.zip` and extract it over the same folder so `xg.exe` and `bin\` move together.
 
@@ -1441,7 +1441,7 @@ The success signal is exit code `0` together with the line:
 All critical checks passed. Your environment looks good!
 ```
 
-Without a license, an invitation to upgrade can follow that line: it is not an error and the exit code stays `0`. Exit code `1` means at least one check failed. The agent reads the failing section, fixes it (for a missing or broken host, `xg doctor --fix`), and runs `xg doctor` again. The `.NET SDKs (informational)` section never fails the run: the CLI does not need a .NET SDK, and a machine without one shows `not installed, not required`. See [`xg doctor`](/cli/reference/doctor/) for what each check verifies.
+Without a license, an invitation to upgrade can follow that line: it is not an error and the exit code stays `0`. Exit code `1` means at least one check failed. The agent reads the failing section, fixes it (for a missing or broken host, `xg doctor --fix`), and runs `xg doctor` again. The `.NET SDKs (informational)` section never fails the run: the CLI does not need a .NET SDK, and a machine without one, or where the SDK listing fails or times out, still passes: the section only prints a `not required` line. See [`xg doctor`](/cli/reference/doctor/) for what each check verifies.
 
 ## The agent marker in `xg` telemetry
 
@@ -2189,7 +2189,13 @@ xg doctor [-v] [-f <FRAMEWORK_HOST_PATH>] [--fix] [--no-interactive]
 1. **CLI Information** — Reports the installed CLI version, the assembly location, and the unique machine Platform ID.
 2. **Core Library** — Reports the version and location of the bundled `XrmGhost.Core` assembly.
 3. **Platform Information** — Displays OS description, OS architecture, process architecture, .NET runtime version, and framework description.
-4. **.NET SDKs (informational)** — Lists the .NET SDK versions reported by `dotnet --list-sdks`. The CLI ships its own runtime and does not need a .NET SDK, so this section never fails the run and never changes the exit code. When `dotnet` is not on the `PATH` or lists no SDK, the section prints `not installed, not required`. When `dotnet` is found but `dotnet --list-sdks` exits with a non-zero code, the section prints `dotnet found, but 'dotnet --list-sdks' failed (exit code N); not required`, where `N` is the exit code. Both cases are informational and affect neither `healthy` nor the exit code. If listing the SDKs raises an unexpected error, the section prints `Could not list .NET SDKs (not required): <message>` in yellow, and the run continues.
+4. **.NET SDKs (informational)** — Lists the .NET SDK versions reported by `dotnet --list-sdks`. The CLI ships its own runtime and does not need a .NET SDK, so this section never fails the run and never changes the exit code. The section tells five outcomes apart, and none of them fails the run:
+
+   - `dotnet` is not on the `PATH`, or it lists no SDK: the section prints `not installed, not required`.
+   - `dotnet --list-sdks` exits with a non-zero code `N`: `dotnet` is found, so it is not reported as uninstalled; the section prints `dotnet found, but 'dotnet --list-sdks' failed (exit code N); not required`.
+   - `dotnet --list-sdks` does not answer within 10 seconds: the section prints `dotnet did not respond to 'dotnet --list-sdks' within 10 s; not required`.
+   - Listing the SDKs raises an unexpected error: the section prints `Could not list .NET SDKs (not required): <message>` in yellow.
+   - `dotnet` lists at least one SDK: the section prints each version.
 5. **XrmGhost.Framework.Host.exe Status** — Resolves the `XrmGhost.Framework.Host.exe` binary (the host bundled in the `bin\` folder next to `xg.exe` first, then the managed install root `%LOCALAPPDATA%\xrmghost\framework-host\current\`, then legacy beside-CLI locations) and reports its path, version and verdict. The verdict is the same one `xg run` acts on, so a host that `run` would stop on cannot pass here. Fails if the host is missing, corrupted or incompatible. With `--fix`, the repair runs first and the check reports the state after it.
 6. **Local Configuration Files** — Reads `bootstrap.lic` and the AKMS API key. A missing file or key, or an expired key, is reported as a yellow warning or `Unlicensed` (not a failure). A `bootstrap.lic` or AKMS API-key artifact that exists but cannot be read is shown as `Unreadable (<error type>)`, with a non-sensitive probable cause and the same `xg license activate` guidance; the state is `Unlicensed` and an otherwise healthy run does not fail. The underlying error is shown only with `--verbose`. Only an unexpected exception while reading either artifact fails the check. Displays the license tier when the key is valid.
 7. **AKMS Connectivity** — Contacts the AKMS JWKS endpoint to confirm network reachability, then attempts a test JWT issuance if a valid local API key exists.
@@ -2267,7 +2273,7 @@ xg doctor --format json
 }
 ```
 
-`healthy` is `true` when every check except `dotnet_sdks` passed, and it matches the exit code: `0` when `healthy` is `true`, `1` otherwise. `dotnet_sdks` reports whether the SDK listing ran without an unexpected error. It is `true` when `dotnet` is missing, lists no SDK or its `dotnet --list-sdks` exits non-zero, `false` only when the listing itself raised an error, and it never changes `healthy` or the exit code. `unlicensed` is `true` when no usable license is in place (missing, expired or unreadable `bootstrap.lic` or API key); the envelope shape and the meaning of `healthy` do not change, and on a healthy run the upgrade invitation then also appears in `notices`.
+`healthy` is `true` when every check except `dotnet_sdks` passed, and it matches the exit code: `0` when `healthy` is `true`, `1` otherwise. `dotnet_sdks` reports whether the SDK probe completed. It is `true` when `dotnet` is missing, lists no SDK, or `dotnet --list-sdks` exits with a non-zero code; it is `false` only when the probe times out or an unexpected error is raised while listing the SDKs. It never changes `healthy` or the exit code. `unlicensed` is `true` when no usable license is in place (missing, expired or unreadable `bootstrap.lic` or API key); the envelope shape and the meaning of `healthy` do not change, and on a healthy run the upgrade invitation then also appears in `notices`.
 
 ## Examples
 
@@ -2325,7 +2331,7 @@ The table below maps each check to the condition that makes it fail.
 | Subscription Claims Diagnostics | An unhandled exception occurs while reading or displaying license claims. |
 
 :::note
-The `.NET SDKs (informational)` section does not affect the overall result or the exit code. A machine without `dotnet`, with no SDK installed, or where `dotnet --list-sdks` exits non-zero, is healthy: the section prints `not installed, not required` or `dotnet found, but 'dotnet --list-sdks' failed (exit code N); not required`. There is no check for a specific SDK version.
+The `.NET SDKs (informational)` section does not affect the overall result or the exit code. A machine without `dotnet`, with no SDK installed, with a `dotnet --list-sdks` that exits with a non-zero code or times out, or where listing raises an unexpected error, is still healthy: the section prints `not installed, not required`, `dotnet found, but 'dotnet --list-sdks' failed (exit code N); not required`, `dotnet did not respond to 'dotnet --list-sdks' within 10 s; not required` or `Could not list .NET SDKs (not required): <message>` respectively. There is no check for a specific SDK version.
 :::
 
 ## See Also
@@ -3886,7 +3892,7 @@ xg init [--no-interactive]
 
 `xg init` does four things, in order, and stops at the first one that fails:
 
-1. **Reports the running CLI** — the path of the `xg` that is running and its channel: `self-contained (winget)` when `xg.exe` runs from the winget install folder, `self-contained (winget or ZIP)` for any other self-contained `xg.exe`, `dotnet tool` when the .NET global tool is running. Running from the global tool is a supported channel, not a warning. The only warning is a PATH conflict: when a self-contained `xg.exe` is running and a separate .NET global tool shim is also installed under `%USERPROFILE%\.dotnet\tools`, whichever of the two comes first on `PATH` is the one `xg` runs, so `init` warns that the two may answer with different versions. The warning never stops the command.
+1. **Reports the running CLI** — the path of the `xg` that is running and its channel: `self-contained (winget)` when `xg.exe` runs from the winget install folder, `self-contained (Scoop)` when it runs from the Scoop install folder, `self-contained (PowerShell or ZIP)` for any other self-contained `xg.exe`, `dotnet tool` when the .NET global tool is running. Running from the global tool is a supported channel, not a warning. The only warning is a PATH conflict: when a self-contained `xg.exe` is running and a separate .NET global tool shim is also installed under `%USERPROFILE%\.dotnet\tools`, whichever of the two comes first on `PATH` is the one `xg` runs, so `init` warns that the two may answer with different versions. The warning never stops the command.
 2. **Checks the prerequisites** — the machine must be Windows, and **.NET Framework 4.7.2** or later must be installed: the Framework Host is a .NET Framework 4.7.2 process.
 3. **Resolves and repairs the Framework Host** — it looks for the host in this order and uses the first one found:
    1. the host bundled in the `bin\` folder next to `xg.exe` (Scoop, PowerShell, and ZIP installs);
@@ -3901,7 +3907,7 @@ xg init [--no-interactive]
 :::note[Updating a Scoop, PowerShell, or ZIP install]
 `init` does not update the host bundled in `bin\`. For a desktop install, use the matching update steps in [Getting Started](/getting-started/#1-install-the-cli). With the .NET global tool in CI, update the CLI with `dotnet tool update --global XrmGhost.Cli`.
 
-An installation made with Scoop or PowerShell reports the CLI channel as `self-contained (winget or ZIP)`, exactly as the CLI emits it.
+An installation made with Scoop reports the CLI channel as `self-contained (Scoop)`, and an installation made with PowerShell or a ZIP reports it as `self-contained (PowerShell or ZIP)`, exactly as the CLI emits it.
 :::
 
 ## Options
@@ -3931,7 +3937,7 @@ Example output on a ZIP install with no license activated yet:
 XrmGhost Init
 
   Running xg: C:\Tools\XrmGhost\xg.exe
-  Channel: self-contained (winget or ZIP)
+  Channel: self-contained (PowerShell or ZIP)
   .NET Framework: 4.7.2 or later
   Framework Host: C:\Tools\XrmGhost\bin\...\XrmGhost.Framework.Host.exe (Bundled, <version>)
 
@@ -4824,7 +4830,8 @@ xg setup host
 | Symptom | Likely cause | Resolution |
 |---|---|---|
 | `Failed to install XrmGhost.Framework.Host` | The current user cannot write to the managed install root, or another process is locking the directory | Verify write permissions under `%LOCALAPPDATA%\xrmghost\`. Close any tools that may be locking the directory, or rerun from an elevated terminal. |
-| `The GitHub release source 'xrmghost/xrmghost' could not be reached` | Network or proxy issue, or GitHub API rate limiting | Check that `api.github.com` and `github.com` are reachable from the machine, then retry. |
+| `The GitHub release source 'xrmghost/xrmghost' could not be reached` | Network or proxy issue, or GitHub API rate limiting | Check that `api.github.com` and `github.com` are reachable from the machine, and that any credentials configured in `XRMGHOST_GITHUB_TOKEN` or `GITHUB_TOKEN` are in place and not expired, then retry. |
+| `GitHub rejected the token from <variable> (HTTP <status>) while resolving the Framework Host release, and the anonymous retry failed with HTTP <status>` | GitHub refused the configured token (invalid, expired or revoked). `XRMGHOST_GITHUB_TOKEN` takes precedence over `GITHUB_TOKEN`; the message names the variable that was used. The anonymous retry can succeed only on the public stable channel; on the private alpha channel it can fail with HTTP 404 | Remove or replace the variable named in the message (`XRMGHOST_GITHUB_TOKEN` first, otherwise `GITHUB_TOKEN`), then retry. Removing it does not guarantee the download will work, in particular for the private alpha channel. Never paste the token value in tickets or logs. |
 | `Framework Host is incompatible or corrupted` | The managed installation is not compatible with the current CLI | Run `xg doctor --fix` (or `xg init`) to repair the managed install, or `xg doctor --verbose` to inspect the resolved host path. |
 | A newer host was installed but `xg run` still uses the old one | On a Scoop, PowerShell, or ZIP install the bundled host in `bin\` takes precedence over the managed root | Update the install using [Getting Started](/getting-started/#1-install-the-cli). |
 
@@ -5471,7 +5478,7 @@ If you had the global tool before and now use a desktop method, keep only one `x
 From the folder where you extracted the ZIP:
 
 ```powershell
-Get-AuthenticodeSignature .\xg.exe, .\bin\XrmGhost.Framework.Host.exe | Format-List Status, SignerCertificate
+Get-AuthenticodeSignature .\xg.exe, .\bin\net472\win-x86\XrmGhost.Framework.Host.exe | Format-List Status, SignerCertificate
 ```
 
 `Status` must be `Valid` for both files (Explorer shows the same under *Properties → Digital Signatures*). `NotSigned` means the file is not from a signed stable release: check `xg --version` and the asset you downloaded.

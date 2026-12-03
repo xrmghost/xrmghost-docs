@@ -1,0 +1,25 @@
+name: ci
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+permissions:
+  contents: read
+jobs:
+  node:
+    uses: xrmghost/.github/.github/workflows/ci-node.yml@ed637d4c953680ea2917509cd47ab8f42486c54d
+    with:
+      node-version: '22'
+      tests: real
+      warnings-as-errors: true
+      fail-on-cancelled: true
+      test-command: node --test --test-concurrency=1 --test-reporter=junit --test-reporter-destination=junit.xml test/*.test.mjs
+  ci:
+    if: always()
+    needs: [node]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NODE: ${{ needs.node.result }}
+        run: test "$NODE" = success
