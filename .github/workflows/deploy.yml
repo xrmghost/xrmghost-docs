@@ -2,7 +2,7 @@ name: Deploy docs to GitHub Pages
 
 # Si pubblica solo da `main`, e `main` lo mergia solo una persona (forma (a), ADO O2):
 # `dev` e' il ramo di integrazione e un push su `dev` non cambia il sito pubblico.
-# La verifica che il sito compili su `dev` sta in build-check.yml, senza deploy.
+# La verifica di `dev` sta in ci.yml, senza deploy.
 on:
   push:
     branches: [main]
@@ -21,14 +21,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: ./dist
 
@@ -42,4 +42,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
