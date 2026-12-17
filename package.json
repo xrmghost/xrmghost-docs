@@ -12,11 +12,11 @@
     "test": "node --test test/how-to-output.test.mjs test/cli-run-reference.test.mjs && npm run build && node --test test/faq-output.test.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
+    "@astrojs/check": "^0.9.12",
     "@astrojs/rss": "^4.0.20",
-    "@astrojs/starlight": "^0.39.3",
+    "@astrojs/starlight": "^0.43.3",
     "astro": "^6.4.8",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3"
   },
   "overrides": {
@@ -24,9 +24,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
-    "globals": "^17.14.0",
-    "typescript-eslint": "^8.74.0"
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.76.0"
   }
 }
