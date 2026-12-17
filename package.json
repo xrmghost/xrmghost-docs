@@ -12,11 +12,11 @@
     "test": "node --test test/how-to-output.test.mjs test/cli-run-reference.test.mjs && npm run build && node --test test/faq-output.test.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
+    "@astrojs/check": "^0.9.12",
     "@astrojs/rss": "^4.0.20",
-    "@astrojs/starlight": "^0.39.3",
-    "astro": "^6.4.8",
-    "sharp": "^0.34.5",
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.5",
     "typescript": "^6.0.3"
   },
   "overrides": {
