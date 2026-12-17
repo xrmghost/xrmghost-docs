@@ -15,7 +15,7 @@
     "@astrojs/check": "^0.9.9",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/starlight": "^0.39.3",
-    "astro": "^6.4.8",
+    "astro": "^7.5.1",
     "sharp": "^0.34.5",
     "typescript": "^6.0.3"
   },
