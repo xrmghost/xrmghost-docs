@@ -56,11 +56,11 @@ xg run -a bin\Debug\net462\Contoso.HowTo.dll -t Contoso.HowTo.VatRequiredPlugin 
 
 The CLI prints the host's process identifier and attach instructions. Use that identifier rather than choosing an arbitrary process with the same name.
 
-Captured on Windows with CLI 1.7.7 and Core 1.1.0:
+Captured on Windows with CLI 1.7.7 and Framework Host 1.1.0:
 
 ```text
 XrmGhost
-CLI v1.7.7  |  Core v1.1.0
+CLI v1.7.7  |  Framework Host v1.1.0
 
 Executing Plugin: Contoso.HowTo.VatRequiredPlugin
 Assembly Path: bin\Debug\net462\Contoso.HowTo.dll
@@ -85,7 +85,7 @@ The attach capture is from a subsequent run, whose terminal printed PID `17332`:
 
 ```text
 XrmGhost
-CLI v1.7.7  |  Core v1.1.0
+CLI v1.7.7  |  Framework Host v1.1.0
 
 Executing Plugin: Contoso.HowTo.VatRequiredPlugin
 Assembly Path: bin\Debug\net462\Contoso.HowTo.dll
@@ -118,7 +118,7 @@ Step over the VAT read on line 24, then hover over `vatNumber`. The capture belo
 
 Continue with F5 when you are done inspecting. The terminal receives the plugin trace and outcome. After the run, the CLI terminates its host; another run means another process and another attach.
 
-A subsequent debugger run, captured on 2026-10-29 with CLI 1.7.7 and Core 1.1.0, printed the following. The final `0` is the exit code printed by `$LASTEXITCODE` after continuing execution.
+A subsequent debugger run, captured on 2026-10-29 with CLI 1.7.7 and Framework Host 1.1.0, printed the following. The final `0` is the exit code printed by `$LASTEXITCODE` after continuing execution.
 
 ```text
 DEBUG MODE: FrameworkHost (PID: 11952) started and is waiting for debugger.

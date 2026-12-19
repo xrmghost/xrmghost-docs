@@ -92,7 +92,7 @@ The option-set value is an object with a `value` key, not a bare integer. The VA
 xg run -a bin\Debug\net462\Contoso.HowTo.dll -t Contoso.HowTo.VatRequiredPlugin -s vat-missing.json --data-source mock; $LASTEXITCODE
 ```
 
-The captured run below reports `Execution Succeeded!` and `Expected Exception Matched:`: the rejection is the declared behaviour, not a failed check. Captured on Windows on 2026-10-29 with CLI 1.7.7 and Core 1.1.0. The final `0` is the exit code printed by `$LASTEXITCODE`.
+The captured run below reports `Execution Succeeded!` and `Expected Exception Matched:`: the rejection is the declared behaviour, not a failed check. Captured on Windows on 2026-10-29 with CLI 1.7.7 and Framework Host 1.1.0. The final `0` is the exit code printed by `$LASTEXITCODE`.
 
 ```text
 Executing Plugin: Contoso.HowTo.VatRequiredPlugin
