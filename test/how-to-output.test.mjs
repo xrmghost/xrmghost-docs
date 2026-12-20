@@ -224,5 +224,12 @@ test('rimandi alla guida endpoint security in run, Smart App Control e llms-full
   assert.match(run, /ADO-4286 onwards\.\n\n[^\n]*\]\(\/how-to\/endpoint-security-holds-the-host-connection\/\)/);
   assert.ok(run.slice(run.indexOf('## See Also')).includes(guide), 'See Also in run');
   assert.ok(sac.includes(guide), 'bivio in Smart App Control');
-  assert.equal(llms.split(guide).length - 1, 2, 'llms-full: run See Also e Smart App Control');
+  assert.equal(llms.split(guide).length - 1, 3, 'llms-full: run startup, run See Also e Smart App Control');
+  const startup = 'If the host is running and listening but the health check still fails, see [Endpoint security holds the host connection](' + guide + ').';
+  assert.ok(run.includes(startup), 'rimando startup in run.mdx');
+  assert.equal(llms.split(startup).length - 1, 1, 'rimando startup in llms-full');
+  assert.ok(llms.indexOf(startup) < llms.indexOf('## Examples', llms.indexOf(startup)), 'startup prima di Examples');
+  const seeAlso = '- [Endpoint security holds the host connection](' + guide + ') — What to do when the host runs but the CLI cannot connect to it';
+  assert.ok(run.includes(seeAlso), 'See Also in run.mdx');
+  assert.equal(llms.split(seeAlso).length - 1, 1, 'See Also in llms-full');
 });

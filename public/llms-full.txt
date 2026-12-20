@@ -4633,6 +4633,8 @@ expected exception is captured: an entry that no plugin trace contains turns the
 scenarios that still carry the old generated placeholder, are documented in
 [Scenario Files](/cli/scenarios/#expecting-traces).
 
+If the host is running and listening but the health check still fails, see [Endpoint security holds the host connection](/how-to/endpoint-security-holds-the-host-connection/).
+
 ## Examples
 
 ### Basic run

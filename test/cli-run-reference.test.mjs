@@ -13,3 +13,17 @@ for (const file of ['src/content/docs/cli/reference/run.mdx', 'public/llms-full.
     assert.ok(!text.includes(obsolete), 'frase obsoleta assente');
   });
 }
+
+const guideLink = '[Endpoint security holds the host connection](/how-to/endpoint-security-holds-the-host-connection/)';
+const startupSentence = `If the host is running and listening but the health check still fails, see ${guideLink}.`;
+
+for (const file of ['src/content/docs/cli/reference/run.mdx', 'public/llms-full.txt']) {
+  test(`${file}: rimandi alla guida endpoint security prima di Examples e in See Also`, () => {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    const at = text.indexOf(startupSentence);
+    assert.ok(at >= 0, 'rimando startup presente');
+    assert.equal(text.split(startupSentence).length - 1, 1, 'rimando startup unico');
+    assert.ok(at < text.indexOf('## Examples', at), 'prima di Examples');
+    assert.equal(text.split(`- ${guideLink} — What to do when the host runs but the CLI cannot connect to it`).length - 1, 1, 'See Also unico');
+  });
+}

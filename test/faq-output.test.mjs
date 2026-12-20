@@ -110,4 +110,6 @@ test('the endpoint security answer follows Is it Windows only? at the same place
   assert.ok(!JSON.stringify(faq).includes('endpoint-security-holds'), 'no link in JSON-LD');
   const bodyOrder = [...html.matchAll(/<h2[^>]*id="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(bodyOrder.indexOf('is-it-windows-only') + 1, bodyOrder.indexOf('can-endpoint-security-block-xg-run'));
+  assert.equal(bodyOrder.filter((id) => id === 'can-endpoint-security-block-xg-run').length, 1, 'anchor unica nel corpo');
+  assert.equal(names.indexOf(question), 6, 'posizione assoluta richiesta');
 });
