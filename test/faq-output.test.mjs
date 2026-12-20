@@ -93,3 +93,21 @@ test('the MFA, cache and agents answer appears once, in the same place in the bo
   assert.equal(headings.indexOf('does-it-run-the-real-plugin-or-a-mock'), headings.indexOf(anchor) + 1);
   assert.ok(html.includes('<a href="/how-to/use-delegated-dataverse-authentication/">Use delegated Dataverse authentication</a>'));
 });
+
+test('the endpoint security answer follows Is it Windows only? at the same place in body and structured data', () => {
+  const html = readFileSync(new URL('../dist/faq/index.html', import.meta.url), 'utf8');
+  const schemas = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((match) => JSON.parse(match[1]));
+  const faq = schemas.find((schema) => schema['@type'] === 'FAQPage');
+  const names = faq.mainEntity.map((item) => item.name);
+  const question = 'Can endpoint security block xg run?';
+  assert.equal(names.filter((n) => n === question).length, 1);
+  assert.equal(names.indexOf('Is it Windows only?') + 1, names.indexOf(question));
+  const answer = faq.mainEntity[names.indexOf(question)].acceptedAnswer.text;
+  assert.doesNotMatch(answer, /[`"<&\u2019]|\]\(|--|\d+\.\d+|\bv\d|<|>/);
+  assert.equal(html.split('<p>' + answer + '</p>').length - 1, 1, 'body answer identical');
+  assert.ok(html.includes('href="/how-to/endpoint-security-holds-the-host-connection/"'), 'link only in body');
+  assert.ok(!JSON.stringify(faq).includes('endpoint-security-holds'), 'no link in JSON-LD');
+  const bodyOrder = [...html.matchAll(/<h2[^>]*id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(bodyOrder.indexOf('is-it-windows-only') + 1, bodyOrder.indexOf('can-endpoint-security-block-xg-run'));
+});

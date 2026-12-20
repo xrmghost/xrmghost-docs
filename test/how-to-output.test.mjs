@@ -10,6 +10,7 @@ const howToDir = join(root, 'src/content/docs/how-to');
 const dist = join(root, 'dist');
 const SITE = 'https://docs.xrmghost.tech';
 
+const RSS_EXCLUDED = ['windows-smart-app-control', 'endpoint-security-holds-the-host-connection'];
 const NEWEST = 'zz-fixture-newest';
 const OLDEST = 'zz-fixture-oldest';
 const NODATE = 'zz-fixture-nodate';
@@ -90,6 +91,7 @@ test('landing, feed, sitemap e alternate sul build con fixture datate', () => {
     for (const id of ['first-plugin-local-run', 'windows-smart-app-control']) {
       assert.equal(dateOf[id], '2026-10-08', `${id} date`);
     }
+    assert.equal(dateOf['endpoint-security-holds-the-host-connection'], '2026-11-16', 'endpoint guide date');
     for (const id of ['assert-expected-exceptions', 'debug-plugin-visual-studio-without-profiler']) {
       assert.equal(dateOf[id], '2026-10-27', `${id} date`);
     }
@@ -106,8 +108,8 @@ test('landing, feed, sitemap e alternate sul build con fixture datate', () => {
     assert.equal(read('how-to/rss.xml'), rss, 'legacy feed matches canonical feed');
     const items = rss.split('<item>').slice(1);
     const rssOrder = items.map((i) => i.match(/<link>[^<]*?\/how-to\/([^<]+?)\/<\/link>/)[1]);
-    assert.deepEqual(rssOrder, expected.filter((id) => id !== 'windows-smart-app-control'), 'rss order');
-    assert.ok(!rss.includes('windows-smart-app-control'), 'excluded guide absent');
+    assert.deepEqual(rssOrder, expected.filter((id) => !RSS_EXCLUDED.includes(id)), 'rss order');
+    for (const id of RSS_EXCLUDED) assert.ok(!rss.includes(id), `${id} absent from rss`);
 
     // Per ogni item RSS: l'URL corrisponde alla data attesa
     for (const item of items) {
@@ -196,4 +198,31 @@ test('il comando Smart App Control firma l host al path desktop canonico in MDX 
     assert.ok(text.includes(`Get-AuthenticodeSignature .\\xg.exe, ${canonical} | Format-List`), `${file}: path canonico`);
     assert.ok(!text.includes(obsolete), `${file}: path obsoleto`);
   }
+});
+
+test('la guida endpoint security ha sezioni in ordine, label e nessun riferimento al prodotto', () => {
+  const text = readFileSync(join(howToDir, 'endpoint-security-holds-the-host-connection.mdx'), 'utf8');
+  assert.match(text, /^date: 2026-11-16$/m);
+  assert.match(text, /label: "Endpoint security"/);
+  assert.ok(text.includes('bin\\net472\\win-x86\\XrmGhost.Framework.Host.exe'), 'layout host canonico');
+  assert.match(text, /Scoop/);
+  assert.match(text, /Temporary note on the startup timeout/);
+  const heads = [...text.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+  const wanted = ['Allow both', 'Close leftover', 'Restart', 'Confirm with your IT', 'Contacting support'];
+  const idx = wanted.map((w) => heads.findIndex((h) => h.includes(w)));
+  assert.ok(idx.every((i) => i >= 0), 'sezioni presenti');
+  assert.deepEqual([...idx].sort((a, b) => a - b), idx, 'ordine sezioni');
+  assert.doesNotMatch(text, /Smart App Control (blocks|is blocking)/);
+  assert.ok(!readFileSync(join(root, 'public/llms-full.txt'), 'utf8').includes('# `xg run` fails because endpoint security'), 'guida fuori da llms-full');
+});
+
+test('rimandi alla guida endpoint security in run, Smart App Control e llms-full', () => {
+  const guide = '/how-to/endpoint-security-holds-the-host-connection/';
+  const run = readFileSync(join(root, 'src/content/docs/cli/reference/run.mdx'), 'utf8');
+  const sac = readFileSync(join(howToDir, 'windows-smart-app-control.mdx'), 'utf8');
+  const llms = readFileSync(join(root, 'public/llms-full.txt'), 'utf8');
+  assert.match(run, /ADO-4286 onwards\.\n\n[^\n]*\]\(\/how-to\/endpoint-security-holds-the-host-connection\/\)/);
+  assert.ok(run.slice(run.indexOf('## See Also')).includes(guide), 'See Also in run');
+  assert.ok(sac.includes(guide), 'bivio in Smart App Control');
+  assert.equal(llms.split(guide).length - 1, 2, 'llms-full: run See Also e Smart App Control');
 });
