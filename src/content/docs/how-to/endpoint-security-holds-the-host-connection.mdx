@@ -14,6 +14,8 @@ sidebar:
 
 `xg run` exits `1` with the reason code `host_unhealthy`, and the startup diagnostics ([`xg run`](/cli/reference/run/)) show `FrameworkHost (PID: <pid>) process still running.` The host is alive and listening, but the health check from the CLI never succeeds.
 
+The run can also stay on `Waiting for FrameworkHost (PID: <pid>) to become healthy. Timeout in 60s...` without ever exiting. In current releases the line can stay on screen well beyond the timeout it shows; press Ctrl+C and follow the steps below.
+
 ## 1. Allow both executables
 
 Ask for, or add yourself if your policy lets you, an allow rule in the endpoint security product for both executables, at their installed paths:
@@ -21,14 +23,14 @@ Ask for, or add yourself if your policy lets you, an allow rule in the endpoint 
 - `xg.exe`, in the folder where you installed or extracted the CLI;
 - `bin\net472\win-x86\XrmGhost.Framework.Host.exe`, under that same folder.
 
-Allow loopback traffic (127.0.0.1) between the two. With Scoop, allow the executables at the path Scoop resolves for your install, not at an older versioned folder: `Get-Command xg` shows which one is in use, and the host sits in `bin\net472\win-x86\` next to it.
+Allow loopback traffic (127.0.0.1) between the two. With Scoop, `Get-Command xg` shows a shim in the Scoop shims folder, not the real executable, so allowing the shim is not enough. Resolve the installed app folder with `scoop prefix xg` (or read the shim target from the `path` line of `xg.shim` next to the shim), then allow `<that folder>\xg.exe` and `<that folder>\bin\net472\win-x86\XrmGhost.Framework.Host.exe`.
 
 ## 2. Close leftover processes
 
-A host from an earlier attempt can keep the port or a stale lock. Close it before retrying:
+A hung `xg` process or a host from an earlier attempt can keep the port or a stale lock. Close both before retrying:
 
 ```powershell
-Get-Process XrmGhost.Framework.Host -ErrorAction SilentlyContinue | Stop-Process
+Get-Process xg, XrmGhost.Framework.Host -ErrorAction SilentlyContinue | Stop-Process -Force
 ```
 
 Then run `xg run` again.
@@ -47,4 +49,4 @@ If the failure persists after an allow rule is confirmed, open an issue through 
 
 ## Temporary note on the startup timeout
 
-The CLI currently waits a fixed time for the host health check before it gives up, and a slow first connection can look like this failure. A change to that timeout is tracked separately and is not part of this page; until it ships, retry once before concluding that the connection is blocked.
+The CLI currently does not always stop at the timeout it prints: the wait line can stay on screen well beyond it. A change to that behavior is tracked separately and is not part of this page. Until it ships, press Ctrl+C when the run is stuck and follow the steps above.

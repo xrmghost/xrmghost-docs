@@ -206,6 +206,16 @@ test('la guida endpoint security ha sezioni in ordine, label e nessun riferiment
   assert.match(text, /label: "Endpoint security"/);
   assert.ok(text.includes('bin\\net472\\win-x86\\XrmGhost.Framework.Host.exe'), 'layout host canonico');
   assert.match(text, /Scoop/);
+  assert.match(text, /shim/);
+  assert.ok(text.includes('scoop prefix xg'), 'procedura Scoop');
+  assert.ok(text.includes('<that folder>\\xg.exe') && text.includes('<that folder>\\bin\\net472\\win-x86\\XrmGhost.Framework.Host.exe'), 'entrambi i percorsi da risolvere');
+  const symptom = text.slice(text.indexOf('## The symptom'), text.indexOf('## 1.'));
+  assert.ok(symptom.includes('Waiting for FrameworkHost'), 'sintomo: run ferma in attesa');
+  assert.ok(symptom.includes('In current releases the line can stay on screen well beyond the timeout it shows; press Ctrl+C and follow the steps below.'), 'avvertimento Ctrl+C');
+  const step2 = text.slice(text.indexOf('## 2.'), text.indexOf('## 3.'));
+  assert.ok(step2.includes('Get-Process xg, XrmGhost.Framework.Host') && step2.includes('Stop-Process -Force'), 'chiusura xg e host con -Force');
+  const note = text.slice(text.indexOf('## Temporary note'));
+  assert.ok(note.includes('Ctrl+C') && !/retry once/i.test(note), 'nota finale coerente, senza retry');
   assert.match(text, /Temporary note on the startup timeout/);
   const heads = [...text.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
   const wanted = ['Allow both', 'Close leftover', 'Restart', 'Confirm with your IT', 'Contacting support'];
@@ -224,6 +234,9 @@ test('rimandi alla guida endpoint security in run, Smart App Control e llms-full
   assert.match(run, /ADO-4286 onwards\.\n\n[^\n]*\]\(\/how-to\/endpoint-security-holds-the-host-connection\/\)/);
   assert.ok(run.slice(run.indexOf('## See Also')).includes(guide), 'See Also in run');
   assert.ok(sac.includes(guide), 'bivio in Smart App Control');
+  const fork = 'If the host is already running and listening, and `xg run` still reports `host_unhealthy` or stays on `Waiting for FrameworkHost`, Smart App Control is not the cause';
+  assert.ok(sac.includes(fork), 'bivio host in ascolto in MDX');
+  assert.ok(llms.includes(fork), 'bivio host in ascolto in llms-full');
   assert.equal(llms.split(guide).length - 1, 3, 'llms-full: run startup, run See Also e Smart App Control');
   const startup = 'If the host is running and listening but the health check still fails, see [Endpoint security holds the host connection](' + guide + ').';
   assert.ok(run.includes(startup), 'rimando startup in run.mdx');

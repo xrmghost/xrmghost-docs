@@ -100,7 +100,7 @@ test('the endpoint security answer follows Is it Windows only? at the same place
     .map((match) => JSON.parse(match[1]));
   const faq = schemas.find((schema) => schema['@type'] === 'FAQPage');
   const names = faq.mainEntity.map((item) => item.name);
-  const question = 'Can endpoint security block xg run?';
+  const question = 'Does it work with antivirus and endpoint security software?';
   assert.equal(names.filter((n) => n === question).length, 1);
   assert.equal(names.indexOf('Is it Windows only?') + 1, names.indexOf(question));
   const answer = faq.mainEntity[names.indexOf(question)].acceptedAnswer.text;
@@ -109,7 +109,11 @@ test('the endpoint security answer follows Is it Windows only? at the same place
   assert.ok(html.includes('href="/how-to/endpoint-security-holds-the-host-connection/"'), 'link only in body');
   assert.ok(!JSON.stringify(faq).includes('endpoint-security-holds'), 'no link in JSON-LD');
   const bodyOrder = [...html.matchAll(/<h2[^>]*id="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(bodyOrder.indexOf('is-it-windows-only') + 1, bodyOrder.indexOf('can-endpoint-security-block-xg-run'));
-  assert.equal(bodyOrder.filter((id) => id === 'can-endpoint-security-block-xg-run').length, 1, 'anchor unica nel corpo');
-  assert.equal(names.indexOf(question), 6, 'posizione assoluta richiesta');
+  assert.equal(bodyOrder.indexOf('is-it-windows-only') + 1, bodyOrder.indexOf('does-it-work-with-antivirus-and-endpoint-security-software'));
+  assert.equal(bodyOrder.filter((id) => id === 'does-it-work-with-antivirus-and-endpoint-security-software').length, 1, 'anchor unica nel corpo');
+  assert.match(answer, /allow both xg\.exe and XrmGhost\.Framework\.Host\.exe at their installed paths, close any leftover xg and host processes, and run again\. Restart the machine only as a further attempt/);
+  assert.ok(answer.indexOf('allow both') < answer.indexOf('close any leftover') && answer.indexOf('close any leftover') < answer.indexOf('Restart the machine'), 'ordine dei passi');
+  assert.match(answer, /Nothing leaves your machine through this connection: it is loopback only/);
+  assert.match(answer, /ask your IT team to check the block log/);
+  assert.ok(html.includes('id="does-it-work-with-antivirus-and-endpoint-security-software"'), 'anchor');
 });

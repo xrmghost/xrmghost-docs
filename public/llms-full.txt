@@ -5455,7 +5455,7 @@ Running `xg` does nothing, or Windows shows a popup saying that Smart App Contro
 
 Windows also logs the block in Event Viewer under *Microsoft → Windows → CodeIntegrity → Operational*: event **3077** ([the main block event for enforced policies](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations)), whose details include the path of the refused file. If that file is `xg.exe` or `XrmGhost.Framework.Host.exe`, you are on the right page.
 
-If the host is already running and listening, and `xg run` still reports `host_unhealthy`, Smart App Control is not the cause: see [Endpoint security holds the host connection](/how-to/endpoint-security-holds-the-host-connection/).
+If the host is already running and listening, and `xg run` still reports `host_unhealthy` or stays on `Waiting for FrameworkHost`, Smart App Control is not the cause: see [Endpoint security holds the host connection](/how-to/endpoint-security-holds-the-host-connection/).
 
 ## Why it happens
 
