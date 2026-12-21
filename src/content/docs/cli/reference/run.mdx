@@ -159,6 +159,8 @@ In those modes the exit code (early exit) or the PID and `process still running`
 
 FrameworkHost startup diagnostics are available from the first CLI release that includes ADO-4286 onwards.
 
+If the host is running and listening but the health check still fails, see [Endpoint security holds the host connection](/how-to/endpoint-security-holds-the-host-connection/).
+
 ## Examples
 
 ### Basic run
@@ -237,4 +239,5 @@ With `-c`, a Pro-tier feature that has a safe mock substitute (such as Final Ent
 - [`xg generate-scenario`](/cli/reference/generate-scenario/) — Generate a scenario JSON template for a plugin assembly and type
 - [`xg init`](/cli/reference/init/) — Prepare the machine and resolve or install the Framework Host
 - [`xg doctor`](/cli/reference/doctor/) — Diagnose CLI configuration, FrameworkHost connectivity, and license validity
+- [Endpoint security holds the host connection](/how-to/endpoint-security-holds-the-host-connection/) — What to do when the host runs but the CLI cannot connect to it
 - [CLI Overview](/cli/) — Introduction to the XrmGhost CLI and how this documentation is organised
