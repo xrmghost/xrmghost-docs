@@ -114,6 +114,8 @@ test('the endpoint security answer follows Is it Windows only? at the same place
   assert.match(answer, /allow both xg\.exe and XrmGhost\.Framework\.Host\.exe at their installed paths, close any leftover xg and host processes, and run again\. Restart the machine only as a further attempt/);
   assert.ok(answer.indexOf('allow both') < answer.indexOf('close any leftover') && answer.indexOf('close any leftover') < answer.indexOf('Restart the machine'), 'ordine dei passi');
   assert.match(answer, /Nothing leaves your machine through this connection: it is loopback only/);
+  assert.match(answer, /Authenticode signature/);
+  assert.match(answer, /should not turn the security product off/);
   assert.match(answer, /ask your IT team to check the block log/);
   assert.ok(html.includes('id="does-it-work-with-antivirus-and-endpoint-security-software"'), 'anchor');
 });
