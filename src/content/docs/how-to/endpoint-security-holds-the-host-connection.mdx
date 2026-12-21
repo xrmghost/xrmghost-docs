@@ -1,0 +1,52 @@
+---
+title: "xg run fails because endpoint security blocks the host connection"
+description: "What to do when xg run reports host_unhealthy while the Framework Host is running and listening: allow both executables, close leftover processes, retry after a restart, and what to ask your IT team."
+date: 2026-11-16
+sidebar:
+  label: "Endpoint security"
+---
+
+# `xg run` fails because endpoint security blocks the host connection
+
+`xg` talks to the Framework Host over a loopback connection on your own machine. Endpoint security software (antivirus, EDR, a host firewall) can hold that connection even though both programs are running. This page covers that case. If the host never starts, or Windows refuses to run `xg.exe`, see [Smart App Control](/how-to/windows-smart-app-control/) instead.
+
+## The symptom
+
+`xg run` exits `1` with the reason code `host_unhealthy`, and the startup diagnostics ([`xg run`](/cli/reference/run/)) show `FrameworkHost (PID: <pid>) process still running.` The host is alive and listening, but the health check from the CLI never succeeds.
+
+The run can also stay on `Waiting for FrameworkHost (PID: <pid>) to become healthy. Timeout in 60s...` without ever exiting. In current releases the line can stay on screen well beyond the timeout it shows; press Ctrl+C and follow the steps below.
+
+## 1. Allow both executables
+
+Ask for, or add yourself if your policy lets you, an allow rule in the endpoint security product for both executables, at their installed paths:
+
+- `xg.exe`, in the folder where you installed or extracted the CLI;
+- `bin\net472\win-x86\XrmGhost.Framework.Host.exe`, under that same folder.
+
+Allow loopback traffic (127.0.0.1) between the two. With Scoop, `Get-Command xg` shows a shim in the Scoop shims folder, not the real executable, so allowing the shim is not enough. Resolve the installed app folder with `scoop prefix xg` (or read the shim target from the `path` line of `xg.shim` next to the shim), then allow `<that folder>\xg.exe` and `<that folder>\bin\net472\win-x86\XrmGhost.Framework.Host.exe`.
+
+## 2. Close leftover processes
+
+A hung `xg` process or a host from an earlier attempt can keep the port or a stale lock. Close both before retrying:
+
+```powershell
+Get-Process xg, XrmGhost.Framework.Host -ErrorAction SilentlyContinue | Stop-Process -Force
+```
+
+Then run `xg run` again.
+
+## 3. Restart as an attempt
+
+If the rule was only just added, some products apply it only to new sessions. Restart the machine and try again. Treat this as an attempt, not a fix: if the failure comes back, go to the next step.
+
+## 4. Confirm with your IT team
+
+Send them the host path above, the PID line from the diagnostics, and the statement that the connection is loopback only, between two programs on the same machine. They can check the product's block log for the time of your run and confirm whether the connection was held.
+
+## 5. Contacting support
+
+If the failure persists after an allow rule is confirmed, open an issue through [Report a Bug](/community/report-a-bug/) with the output of `xg --version`, `xg doctor --verbose`, and the full startup diagnostics block.
+
+## Temporary note on the startup timeout
+
+The CLI currently does not always stop at the timeout it prints: the wait line can stay on screen well beyond it. A change to that behavior is tracked separately and is not part of this page. Until it ships, press Ctrl+C when the run is stuck and follow the steps above.

@@ -4633,6 +4633,8 @@ expected exception is captured: an entry that no plugin trace contains turns the
 scenarios that still carry the old generated placeholder, are documented in
 [Scenario Files](/cli/scenarios/#expecting-traces).
 
+If the host is running and listening but the health check still fails, see [Endpoint security holds the host connection](/how-to/endpoint-security-holds-the-host-connection/).
+
 ## Examples
 
 ### Basic run
@@ -4711,6 +4713,7 @@ With `-c`, a Pro-tier feature that has a safe mock substitute (such as Final Ent
 - [`xg generate-scenario`](/cli/reference/generate-scenario/) — Generate a scenario JSON template for a plugin assembly and type
 - [`xg init`](/cli/reference/init/) — Prepare the machine and resolve or install the Framework Host
 - [`xg doctor`](/cli/reference/doctor/) — Diagnose CLI configuration, FrameworkHost connectivity, and license validity
+- [Endpoint security holds the host connection](/how-to/endpoint-security-holds-the-host-connection/) — What to do when the host runs but the CLI cannot connect to it
 - [CLI Overview](/cli/) — Introduction to the XrmGhost CLI and how this documentation is organised
 
 
@@ -5451,6 +5454,8 @@ Smart App Control (SAC) is a Windows 11 feature that refuses to run executables 
 Running `xg` does nothing, or Windows shows a popup saying that Smart App Control has blocked part of the app. Microsoft does not publish the full wording of the popup; its page [Smart App Control has blocked part of this app](https://support.microsoft.com/en-us/topic/smart-app-control-has-blocked-part-of-this-app-0729fff1-48bf-4b25-aa97-632fe55ccca2) says to select **Learn more** to see which file caused the block. If the popup closes first, open *Windows Security → Virus & threat protection → Protection history* and look for a **Smart App Controls** or **Blocked app** entry.
 
 Windows also logs the block in Event Viewer under *Microsoft → Windows → CodeIntegrity → Operational*: event **3077** ([the main block event for enforced policies](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations)), whose details include the path of the refused file. If that file is `xg.exe` or `XrmGhost.Framework.Host.exe`, you are on the right page.
+
+If the host is already running and listening, and `xg run` still reports `host_unhealthy` or stays on `Waiting for FrameworkHost`, Smart App Control is not the cause: see [Endpoint security holds the host connection](/how-to/endpoint-security-holds-the-host-connection/).
 
 ## Why it happens
 

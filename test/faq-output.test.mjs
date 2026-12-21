@@ -93,3 +93,29 @@ test('the MFA, cache and agents answer appears once, in the same place in the bo
   assert.equal(headings.indexOf('does-it-run-the-real-plugin-or-a-mock'), headings.indexOf(anchor) + 1);
   assert.ok(html.includes('<a href="/how-to/use-delegated-dataverse-authentication/">Use delegated Dataverse authentication</a>'));
 });
+
+test('the endpoint security answer follows Is it Windows only? at the same place in body and structured data', () => {
+  const html = readFileSync(new URL('../dist/faq/index.html', import.meta.url), 'utf8');
+  const schemas = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((match) => JSON.parse(match[1]));
+  const faq = schemas.find((schema) => schema['@type'] === 'FAQPage');
+  const names = faq.mainEntity.map((item) => item.name);
+  const question = 'Does it work with antivirus and endpoint security software?';
+  assert.equal(names.filter((n) => n === question).length, 1);
+  assert.equal(names.indexOf('Is it Windows only?') + 1, names.indexOf(question));
+  const answer = faq.mainEntity[names.indexOf(question)].acceptedAnswer.text;
+  assert.doesNotMatch(answer, /[`"<&\u2019]|\]\(|--|\d+\.\d+|\bv\d|<|>/);
+  assert.equal(html.split('<p>' + answer + '</p>').length - 1, 1, 'body answer identical');
+  assert.ok(html.includes('href="/how-to/endpoint-security-holds-the-host-connection/"'), 'link only in body');
+  assert.ok(!JSON.stringify(faq).includes('endpoint-security-holds'), 'no link in JSON-LD');
+  const bodyOrder = [...html.matchAll(/<h2[^>]*id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(bodyOrder.indexOf('is-it-windows-only') + 1, bodyOrder.indexOf('does-it-work-with-antivirus-and-endpoint-security-software'));
+  assert.equal(bodyOrder.filter((id) => id === 'does-it-work-with-antivirus-and-endpoint-security-software').length, 1, 'anchor unica nel corpo');
+  assert.match(answer, /allow both xg\.exe and XrmGhost\.Framework\.Host\.exe at their installed paths, close any leftover xg and host processes, and run again\. Restart the machine only as a further attempt/);
+  assert.ok(answer.indexOf('allow both') < answer.indexOf('close any leftover') && answer.indexOf('close any leftover') < answer.indexOf('Restart the machine'), 'ordine dei passi');
+  assert.match(answer, /Nothing leaves your machine through this connection: it is loopback only/);
+  assert.match(answer, /Authenticode signature/);
+  assert.match(answer, /should not turn the security product off/);
+  assert.match(answer, /ask your IT team to check the block log/);
+  assert.ok(html.includes('id="does-it-work-with-antivirus-and-endpoint-security-software"'), 'anchor');
+});
