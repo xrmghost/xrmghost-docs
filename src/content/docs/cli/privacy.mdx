@@ -23,7 +23,7 @@ Two words we use carefully:
 | Are my Dataverse sign-in, tenant or app registration sent? | No. The only sign-in detail in a usage record is the **authentication method** of the environment the command used, one value from a fixed list. No token, no tenant and no ClientId of yours is sent. See [Usage telemetry](#2-usage-telemetry-on-by-default-can-be-turned-off). |
 | Is my username or machine name sent? | Not in clear. A one-way hash of each is sent at registration (see the note on hashing below). |
 | Is my IP address stored? | Not in our tables. Our servers see it on every connection, use it to rate-limit requests, and write it to service logs only when a rate limit triggers. Those logs are kept 30 days. |
-| What changes when an AI agent runs `xg`? | Each telemetry record says whether a person, an agent or a CI pipeline ran the command, and which agent. Nothing else. See [Agents and `XRMGHOST_ACTOR`](#agents-and-xrmghost_actor). |
+| What changes when an AI agent runs `xg`? | Each telemetry record says whether a person, an agent or a CI pipeline ran the command, and which agent. It may also carry an optional `telemetry_origin` (`ci` or `internal`) that XrmGhost's own pipelines declare, never inferred from the actor. Nothing else about who ran it. See [Agents and `XRMGHOST_ACTOR`](#agents-and-xrmghost_actor). |
 | What happens to my account data when I delete my account? | We keep it for audit for 24 months, then anonymise it. See [Account data](#account-data). |
 
 ## 1. Machine registration (always on)
@@ -69,6 +69,7 @@ After each command, `xg` writes one small record and sends it. The fields are fi
 | Actor | `human`, `agent`, `ci`, `unknown` | Measure who runs the CLI. See [Agents and `XRMGHOST_ACTOR`](#agents-and-xrmghost_actor) | 24 months |
 | Agent name | `claude-code`, `codex`, `other`, … (only when actor is `agent`) | same | 24 months |
 | Is CI | `true` / `false` | same | 24 months |
+| Telemetry origin (optional) | `ci` or `internal`, only when `XRMGHOST_TELEMETRY_ORIGIN` is explicitly set to one of them; absent, empty or invalid values omit the field | Separate XrmGhost's own CI and internal records from external usage. Self-declared, trimmed, case-insensitive, emitted lowercase; never inferred from actor or `is_ci`; no effect on product behaviour; suppressed by `XRMGHOST_TELEMETRY=0`. Available from the first release that includes it | 24 months |
 | Authentication method (only for commands that use an environment) | `InteractiveBrowser`, `DeviceCode`, `Certificate`, `AzureCli`, `ClientSecret` | Know which sign-in methods are used. One value from this closed list; anything else is dropped before the record is written | 24 months |
 
 Records are deleted from our storage 24 months after they are received.
@@ -83,6 +84,7 @@ When you run a plugin, `xg` also sends a second record set: the timings and outc
 |---|---|---|---|
 | Timestamp, trace ID, span IDs | random | Join the CLI and host side of one run | 24 months |
 | Command, result, exit code, duration, CLI version, release channel, Platform ID | as in section 2 | same as in section 2 | 24 months |
+| Telemetry origin (optional) | `ci` or `internal`, carried when present; otherwise omitted | Same as in section 2: self-declared via `XRMGHOST_TELEMETRY_ORIGIN`, same omission and normalization rules, suppressed by `XRMGHOST_TELEMETRY=0`. Available from the first release that includes it | 24 months |
 | License tier at run time | `Pro`, licensed yes/no | Know which tiers use which features | 24 months |
 | Gating decision | `allow` / `degrade` / `deny`, reason code, who decided (`host`), mode (`strict` / `compat`) | Diagnose license and feature checks | 24 months |
 | Surface | `cli.run` on the CLI side, `Pro.FrameworkHost.PluginExecution` on the host side | Know which licensed feature was checked | 24 months |
@@ -148,7 +150,7 @@ If you create an account on the portal, we hold the data you give us there (name
 
 The first-run privacy notice is shown only on an interactive terminal, so an agent never sees it. If you install XrmGhost for an agent, this page is the notice: point the agent's instructions at it, or set `XRMGHOST_TELEMETRY` in the agent's environment.
 
-Each telemetry record carries three fields that say who drove the command, and nothing else about the agent:
+Each telemetry record carries three fields that say who drove the command, and nothing else about the agent. A fourth, optional field, `telemetry_origin`, is separate and described below:
 
 | Field | Values | How it is decided |
 |---|---|---|
@@ -159,6 +161,8 @@ Each telemetry record carries three fields that say who drove the command, and n
 The agent is recognised from variables that agents set themselves (`CLAUDECODE`, `AI_AGENT`, `PI_CODING_AGENT`, `GEMINI_CLI`, `CODEX_SANDBOX`, `CURSOR_AGENT`, `CLINE_ACTIVE`). We read whether they are set, not their contents, and we never send their values. The fields are counted, nothing more: no command behaves differently because of them.
 
 `XRMGHOST_ACTOR=human` removes the agent marker and nothing else: records still carry `actor=human` and `is_ci`. To send none of these fields, use `XRMGHOST_TELEMETRY=0`.
+
+`telemetry_origin` is optional and is not one of the three actor fields. It is present only when `XRMGHOST_TELEMETRY_ORIGIN` is explicitly set to `ci` or `internal` (trimmed, case-insensitive, emitted lowercase); any other, empty or absent value omits the field. It lets us separate XrmGhost's own CI and internal records from external usage. It is never inferred from `actor` or `is_ci`: a customer's CI pipeline is still external usage. It does not change how the product behaves, and `XRMGHOST_TELEMETRY=0` suppresses it with the rest of telemetry. It is available from the first release that includes it.
 
 ## Services we use
 
