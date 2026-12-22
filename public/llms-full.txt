@@ -4344,12 +4344,15 @@ The value depends only on the XrmGhost CLI version, not on how the CLI was insta
 
 #### Actor fields: who is running the CLI
 
-Each telemetry record also carries three **actor** fields. They identify the **execution context** of the run — a person at a terminal, an AI agent, or a CI pipeline — and nothing else: they are not a feature switch, and no command behaves differently because of them. `xg privacy` prints them in section 4 with this text:
+Each telemetry record also carries three **actor** fields. They identify the **execution context** of the run — a person at a terminal, an AI agent, or a CI pipeline — and nothing else about who is running: they are not a feature switch, and no command behaves differently because of them. A record may also carry the optional `telemetry_origin` field, described below; it is separate from the actor fields. `xg privacy` prints both in section 4 with this text:
 
 > - Each telemetry record also carries who is running the CLI: actor (human, agent, ci, unknown), agent_name (present only when actor is agent; one of claude-code, codex, copilot-cli, opencode, pi, gemini-cli, cursor, cline, mcp, other) and is_ci (true or false, always computed from the CI environment variables, independently of actor).
 > - These fields are used only to measure who runs the CLI (a person, an AI agent or a CI pipeline); they never change how the product behaves.
 > - Setting XRMGHOST_ACTOR=human (or passing --actor human) removes only the agent marker: records still carry actor=human and is_ci.
 > - XRMGHOST_TELEMETRY=0 remains the only way to send none of these fields, as described in section 5.
+> - A telemetry record may also carry telemetry_origin, present only when an operator sets XRMGHOST_TELEMETRY_ORIGIN to one of ci, internal; any other value is ignored and the field is omitted.
+> - telemetry_origin is an operator-only setting, used only to tell internal and CI traffic apart in usage statistics; it is not inferred from anything else and never changes how the product behaves or what you are licensed for.
+> - telemetry_origin is not an opt-out: XRMGHOST_TELEMETRY=0 remains the only way to send none of these fields, as described in section 5.
 
 | Field | Values | When it is present |
 |---|---|---|
@@ -4358,6 +4361,19 @@ Each telemetry record also carries three **actor** fields. They identify the **e
 | `is_ci` | `true` or `false` | Always — computed from the CI environment variables, independently of `actor` (an agent can run inside a CI pipeline) |
 
 `agent_name` is a closed list: any value outside it, whether passed by option, by variable or read from an agent's environment, is recorded as `other`.
+
+**`telemetry_origin` is a separate, optional field.** It is not an actor field and it does not replace `actor` or `is_ci`.
+
+| Field | Values | When it is present |
+|---|---|---|
+| `telemetry_origin` | `ci`, `internal` | **Only when the explicitly supplied value of `XRMGHOST_TELEMETRY_ORIGIN` is `ci` or `internal`.** An absent, empty or invalid value produces no field at all: never an empty or null value |
+
+- **Self-declared.** The value comes only from `XRMGHOST_TELEMETRY_ORIGIN`. It is trimmed, compared case-insensitively and emitted in lowercase.
+- **Not inferred.** It is never derived from `actor`, `is_ci` or anything else: a customer's own CI pipeline sets `is_ci=true` and carries no `telemetry_origin`, and stays external usage.
+- **Purpose.** It lets us separate XrmGhost's own CI and internal records from external usage in our statistics. It is not meant to be set by customers.
+- **No effect on the product.** No command behaves differently because of it, and it does not change what you are licensed for.
+- **Opt-out.** `XRMGHOST_TELEMETRY=0` suppresses it with the rest of telemetry.
+- **Availability.** The field is available from the first release that includes it.
 
 The actor is resolved once, when the CLI starts. The first level that applies wins:
 
@@ -4401,7 +4417,7 @@ With the opt-out set, the usage analytics, error reporting, traces and metrics d
 
 - **Only the exact value `0` disables telemetry** (surrounding whitespace is ignored). Any other value (for example `false`, `no` or `off`), or leaving the variable unset, keeps telemetry enabled.
 - **Telemetry already queued stays on disk.** Data queued on this machine before you opted out is neither uploaded nor deleted while `XRMGHOST_TELEMETRY` is `0`; it is left on disk unchanged.
-- **The actor fields go with the rest of telemetry.** With `XRMGHOST_TELEMETRY=0` no `actor`, `agent_name` or `is_ci` is sent. `XRMGHOST_ACTOR=human` is a different setting: it opts out only of the agent marker, and telemetry stays enabled.
+- **The actor fields and `telemetry_origin` go with the rest of telemetry.** With `XRMGHOST_TELEMETRY=0` no `actor`, `agent_name`, `is_ci` or `telemetry_origin` is sent. `XRMGHOST_ACTOR=human` is a different setting: it opts out only of the agent marker, and telemetry stays enabled.
 
 The opt-out covers telemetry only. It does **not** disable:
 
@@ -4485,6 +4501,9 @@ XrmGhost Data Collection & Privacy Information
    - These fields are used only to measure who runs the CLI (a person, an AI agent or a CI pipeline); they never change how the product behaves.
    - Setting XRMGHOST_ACTOR=human (or passing --actor human) removes only the agent marker: records still carry actor=human and is_ci.
    - XRMGHOST_TELEMETRY=0 remains the only way to send none of these fields, as described in section 5.
+   - A telemetry record may also carry telemetry_origin, present only when an operator sets XRMGHOST_TELEMETRY_ORIGIN to one of ci, internal; any other value is ignored and the field is omitted.
+   - telemetry_origin is an operator-only setting, used only to tell internal and CI traffic apart in usage statistics; it is not inferred from anything else and never changes how the product behaves or what you are licensed for.
+   - telemetry_origin is not an opt-out: XRMGHOST_TELEMETRY=0 remains the only way to send none of these fields, as described in section 5.
    - Purpose: To identify popular features, areas for improvement, and to diagnose and fix bugs more effectively.
 
 5. Opting Out of Telemetry:
